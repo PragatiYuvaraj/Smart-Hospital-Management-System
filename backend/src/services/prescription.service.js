@@ -10,7 +10,6 @@ const DoctorAssignment = require('../models/DoctorAssignment');
 const { recordAudit } = require('./audit.service');
 const { createSafeNotification } = require('./notification.service');
 const User = require('../models/User');
-const Patient = require('../models/Patient');
 
 const TRANSACTION_TOPOLOGIES = new Set([
   'ReplicaSetWithPrimary',

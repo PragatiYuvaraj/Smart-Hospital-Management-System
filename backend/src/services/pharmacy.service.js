@@ -9,7 +9,6 @@ const MedicineBatch = require('../models/MedicineBatch');
 const StockTransaction = require('../models/StockTransaction');
 const { recordAudit } = require('./audit.service');
 const { createSafeNotification } = require('./notification.service');
-const Patient = require('../models/Patient');
 
 const TRANSACTION_TOPOLOGIES = new Set([
   'ReplicaSetWithPrimary',
