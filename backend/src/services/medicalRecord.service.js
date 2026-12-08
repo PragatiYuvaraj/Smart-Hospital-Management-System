@@ -6,6 +6,7 @@ const Patient = require('../models/Patient');
 const Doctor = require('../models/Doctor');
 const DoctorAssignment = require('../models/DoctorAssignment');
 const { recordAudit } = require('./audit.service');
+const { createSafeNotification } = require('./notification.service');
 
 const TRANSACTION_TOPOLOGIES = new Set([
   'ReplicaSetWithPrimary',
@@ -451,6 +452,20 @@ const updateDraftConsultation = async (consultationId, actorUser, payload) => {
 
     return toDoctorView(record.toJSON());
   });
+
+  if (isReleased && updated && updated._id) {
+    const pat = await Patient.findById(updated.patientId).select('userId').lean();
+    if (pat && pat.userId) {
+      await createSafeNotification({
+        recipientId: pat.userId,
+        type: 'RECORD_RELEASED',
+        title: 'Medical Record Released',
+        message: 'A finalized medical record from your consultation is now available.',
+        deduplicationKey: `RECORD_RELEASED:${updated._id}:${pat.userId}`
+      });
+    }
+  }
+  return updated;
 };
 
 /**
@@ -498,6 +513,20 @@ const finalizeConsultation = async (consultationId, actorUser, options = {}) => 
 
     return toDoctorView(record.toJSON());
   });
+
+  if (isReleased && updated && updated._id) {
+    const pat = await Patient.findById(updated.patientId).select('userId').lean();
+    if (pat && pat.userId) {
+      await createSafeNotification({
+        recipientId: pat.userId,
+        type: 'RECORD_RELEASED',
+        title: 'Medical Record Released',
+        message: 'A finalized medical record from your consultation is now available.',
+        deduplicationKey: `RECORD_RELEASED:${updated._id}:${pat.userId}`
+      });
+    }
+  }
+  return updated;
 };
 
 /**
@@ -556,6 +585,20 @@ const setPatientRelease = async (consultationId, actorUser, isReleased) => {
 
     return toDoctorView(record.toJSON());
   });
+
+  if (isReleased && updated && updated._id) {
+    const pat = await Patient.findById(updated.patientId).select('userId').lean();
+    if (pat && pat.userId) {
+      await createSafeNotification({
+        recipientId: pat.userId,
+        type: 'RECORD_RELEASED',
+        title: 'Medical Record Released',
+        message: 'A finalized medical record from your consultation is now available.',
+        deduplicationKey: `RECORD_RELEASED:${updated._id}:${pat.userId}`
+      });
+    }
+  }
+  return updated;
 };
 
 /**

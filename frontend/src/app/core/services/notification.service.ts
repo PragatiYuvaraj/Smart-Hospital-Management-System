@@ -29,4 +29,11 @@ export class NotificationService {
       null
     );
   }
+
+  markAllAsRead(): Observable<{ success: boolean; message: string; data: { modifiedCount: number } }> {
+    return this.http.patch<{ success: boolean; message: string; data: { modifiedCount: number } }>(
+      `${this.notificationsApiUrl}/read-all`,
+      null
+    );
+  }
 }

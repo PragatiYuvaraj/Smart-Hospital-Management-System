@@ -29,11 +29,44 @@
   </div>
 
   <!-- Error Banner -->
-  <div *ngIf="errorMsg" class="error-banner">
+  <div *ngIf="errorMsg" class="error-banner" role="alert">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
     </svg>
     <span>{{ errorMsg }}</span>
+  </div>
+
+  <!-- Pending Patient Intake Requests -->
+  <div class="card creation-card" *ngIf="pendingIntakes.length > 0 || isLoadingIntakes">
+    <div class="creation-header">
+      <div>
+        <h3>Pending Patient Intake Requests ({{ pendingIntakes.length }})</h3>
+        <p class="section-desc">Review patient-submitted symptoms and assign an active attending doctor</p>
+      </div>
+    </div>
+
+    <div *ngIf="isLoadingIntakes" style="padding: 12px 0; color: #64756d;">Loading pending intake requests...</div>
+
+    <div *ngFor="let intake of pendingIntakes" style="padding: 14px; border: 1px solid #e2e8e4; border-radius: 8px; margin-bottom: 10px; background: #f8faf9;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:240px;">
+          <strong>{{ intake.patientId?.name || 'Patient' }}</strong>
+          <span *ngIf="intake.patientId?.patientNumber" style="margin-left:6px; font-size:0.8rem; color:#64756d;">({{ intake.patientId.patientNumber }})</span>
+          <div style="font-size:0.86rem; margin-top:4px; color:#15221e;"><strong>Reason:</strong> {{ intake.reasonForVisit }}</div>
+          <div style="font-size:0.84rem; margin-top:2px; color:#3d4f48;"><strong>Symptoms:</strong> {{ intake.symptoms }}</div>
+          <div *ngIf="intake.preferredDepartment" style="font-size:0.8rem; margin-top:2px; color:#046a53;"><strong>Preferred Dept:</strong> {{ intake.preferredDepartment }}</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select [(ngModel)]="intakeDoctorSelections[intake._id]" class="form-control" style="min-width:220px;">
+            <option value="" disabled selected>— Select Doctor —</option>
+            <option *ngFor="let d of doctors" [value]="d._id">Dr. {{ d.name }} ({{ d.specialization }})</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" [disabled]="assigningIntakeId === intake._id" (click)="assignDoctorToIntake(intake)">
+            {{ assigningIntakeId === intake._id ? 'Assigning...' : 'Assign Doctor' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Create Assignment Card -->

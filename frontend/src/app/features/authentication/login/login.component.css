@@ -1,65 +1,154 @@
 /* ==========================================================================
-   Modern Login Screen Styles — Healthcare SaaS Architecture
-   Deep Forest Green, Sophisticated Teal, Warm Off-White Canvas
+   Healthcare SaaS Two-Column Login — Emerald Green, White & Soft Mint
    ========================================================================== */
 
 .auth-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: calc(100vh - 100px);
-  padding: 32px 16px;
-  background-color: var(--bg-app, #f8faf9);
+  min-height: calc(100vh - 68px);
+  padding: 28px 20px;
+  background: radial-gradient(circle at top left, #ecfdf5 0%, #f8faf9 55%, #f0fdfa 100%);
 }
 
-.auth-card-container {
+.auth-split-shell {
   width: 100%;
-  max-width: 440px;
-}
-
-.auth-card {
-  padding: 38px 34px;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  background: var(--bg-surface, #ffffff);
   border-radius: var(--radius-xl, 16px);
   border: 1px solid var(--border-light, #e2e8e4);
-  box-shadow: var(--shadow-md);
-  margin-bottom: 0;
-  background: var(--bg-surface, #ffffff);
-  position: relative;
+  box-shadow: 0 18px 40px -12px rgba(6, 78, 59, 0.14), 0 4px 12px -2px rgba(6, 78, 59, 0.06);
   overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--primary-800, #064e3b), var(--teal-600, #0d9488));
-  }
 }
 
-.auth-header {
-  text-align: center;
-  margin-bottom: 28px;
-}
-
-.auth-logo-badge {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--primary-800, #064e3b), var(--teal-600, #0d9488));
+/* --- Left Column: Healthcare Visual Panel --- */
+.auth-visual-panel {
+  background: linear-gradient(155deg, #064e3b 0%, #046a53 55%, #0f766e 100%);
   color: #ffffff;
+  padding: 44px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+}
+
+.visual-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(204, 251, 241, 0.14);
+  border: 1px solid rgba(167, 243, 208, 0.28);
+  color: #ccfbf1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 24px;
+}
+
+.auth-visual-panel h1 {
+  font-size: 1.85rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.visual-lead {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #d1fae5;
+  max-width: 34ch;
+}
+
+.visual-highlights {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.visual-highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 8px);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.highlight-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(204, 251, 241, 0.18);
+  color: #a7f3d0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.visual-highlights strong {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.visual-highlights span {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #d1fae5;
+}
+
+/* --- Right Column: Login Form Card --- */
+.auth-card-container {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 16px auto;
-  box-shadow: 0 4px 12px rgba(6, 78, 59, 0.25);
+  background: var(--bg-surface, #ffffff);
+}
+
+.auth-card {
+  width: 100%;
+  padding: 36px 34px;
+  border: none;
+  box-shadow: none;
+  margin-bottom: 0;
+  background: transparent;
+}
+
+.auth-header {
+  text-align: left;
+  margin-bottom: 22px;
+}
+
+.auth-logo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #064e3b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
 }
 
 .auth-header h2 {
-  font-size: 1.45rem;
+  font-size: 1.4rem;
   color: var(--text-primary, #15221e);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -91,56 +180,156 @@
   padding-left: 40px;
 }
 
+.input-with-icon.has-toggle input {
+  padding-right: 42px;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.label-row label {
+  margin-bottom: 0;
+}
+
+.forgot-password-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary-700, #046a53);
+  cursor: pointer;
+  transition: color var(--transition-fast, 0.15s ease);
+}
+
+.forgot-password-link:hover,
+.forgot-password-link:focus-visible {
+  color: var(--primary-900, #06392f);
+  text-decoration: underline;
+  outline: none;
+}
+
+.btn-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--text-muted, #64756d);
+  cursor: pointer;
+  transition: background-color var(--transition-fast, 0.15s ease), color var(--transition-fast, 0.15s ease);
+}
+
+.btn-password-toggle:hover {
+  background-color: var(--bg-subtle, #f1f5f3);
+  color: var(--text-primary, #15221e);
+}
+
+.btn-password-toggle:focus-visible {
+  outline: 2px solid var(--border-focus, #0d9488);
+  outline-offset: 1px;
+}
+
 .btn-auth {
   width: 100%;
-  padding: 12px;
-  font-size: 0.95rem;
-  margin-top: 10px;
+  padding: 11px 16px;
+  font-size: 0.94rem;
+  margin-top: 8px;
   border-radius: var(--radius-md, 8px);
+}
+
+.btn-loading-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: shms-spin 0.7s linear infinite;
+}
+
+@keyframes shms-spin {
+  to { transform: rotate(360deg); }
 }
 
 .auth-footer {
   text-align: center;
-  margin-top: 24px;
-  font-size: 0.88rem;
+  margin-top: 18px;
+  font-size: 0.86rem;
   color: var(--text-secondary, #3d4f48);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-
-  a {
-    color: var(--primary-800, #064e3b);
-    font-weight: 600;
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 }
 
-/* Demo Accounts Helper */
+.auth-footer a {
+  color: var(--primary-800, #064e3b);
+  font-weight: 600;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+/* --- Secondary Demo-Only Helper --- */
 .demo-box {
-  margin-top: 28px;
-  padding: 16px;
-  background-color: var(--bg-app, #f8faf9);
-  border: 1px solid var(--border-light, #e2e8e4);
+  margin-top: 20px;
+  padding: 12px 14px;
   border-radius: var(--radius-md, 8px);
-  text-align: center;
+  background: #f8faf9;
+  border: 1px dashed var(--border-light, #e2e8e4);
+}
+
+.demo-header-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.demo-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #e2e8e4;
+  color: var(--text-secondary, #3d4f48);
 }
 
 .demo-title {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted, #64756d);
+}
+
+.demo-box p {
+  font-size: 0.75rem;
   color: var(--text-muted, #64756d);
   margin-bottom: 10px;
 }
 
 .demo-buttons {
   display: flex;
-  justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -149,29 +338,119 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: var(--radius-sm, 6px);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   background-color: #ffffff;
   border: 1px solid var(--border-light, #e2e8e4);
   color: var(--text-secondary, #3d4f48);
   cursor: pointer;
   transition: all var(--transition-fast, 0.15s ease);
+}
 
-  &:hover {
-    border-color: var(--border-focus, #0d9488);
-    background-color: var(--primary-50, #f0fdfa);
-    color: var(--primary-800, #064e3b);
+.btn-demo-pill:hover {
+  border-color: var(--border-focus, #0d9488);
+  background-color: var(--primary-50, #f0fdfa);
+  color: var(--primary-800, #064e3b);
+}
+
+.btn-demo-pill .role-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.btn-demo-pill.doctor .role-dot { background-color: var(--primary-700, #046a53); }
+.btn-demo-pill.pharmacy .role-dot { background-color: var(--warning-600, #b45309); }
+.btn-demo-pill.patient .role-dot { background-color: var(--info-600, #0e7490); }
+
+/* --- Forgot Password Modal --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 31, 26, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-surface, #ffffff);
+  border-radius: var(--radius-lg, 12px);
+  border: 1px solid var(--border-light, #e2e8e4);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle, #edf2ee);
+}
+
+.modal-header h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary, #15221e);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--text-muted, #64756d);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs, 4px);
+}
+
+.modal-close:hover {
+  background: var(--bg-subtle, #f1f5f3);
+  color: var(--text-primary, #15221e);
+}
+
+.modal-body {
+  padding: 18px 20px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary, #3d4f48);
+}
+
+.modal-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-subtle, #f1f5f3);
+  color: var(--text-primary, #15221e);
+  font-size: 0.85rem;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 20px 16px;
+}
+
+/* --- Responsive: Tablet & Mobile --- */
+@media (max-width: 860px) {
+  .auth-split-shell {
+    grid-template-columns: 1fr;
+    max-width: 460px;
   }
 
-  .role-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
+  .auth-visual-panel {
+    display: none;
   }
 
-  &.doctor .role-dot { background-color: var(--primary-700, #046a53); }
-  &.pharmacy .role-dot { background-color: var(--warning-600, #b45309); }
-  &.patient .role-dot { background-color: var(--info-600, #0e7490); }
+  .auth-card {
+    padding: 28px 22px;
+  }
 }

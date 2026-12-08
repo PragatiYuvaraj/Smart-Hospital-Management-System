@@ -8,6 +8,7 @@ const Message = require('../models/Message');
 const Patient = require('../models/Patient');
 const User = require('../models/User');
 const { recordAudit } = require('./audit.service');
+const { createSafeNotification } = require('./notification.service');
 
 const MAX_MESSAGE_LENGTH = 4000;
 const MAX_PAGE_SIZE = 100;
@@ -620,6 +621,15 @@ const sendMessage = async (conversationId, payload, user, context = {}) =>
         ipAddress: getRequestIp(context)
       }, session);
       return newMessage;
+    });
+    const recipientId =
+      user.role === 'PATIENT' ? conversation.doctorUserId : conversation.patientUserId;
+    await createSafeNotification({
+      recipientId,
+      type: 'NEW_MESSAGE',
+      title: 'New Message Received',
+      message: 'You have received a new clinical message.',
+      deduplicationKey: `NEW_MESSAGE:${message._id}:${recipientId}`
     });
     return { message: toMessageResponse(message) };
   });

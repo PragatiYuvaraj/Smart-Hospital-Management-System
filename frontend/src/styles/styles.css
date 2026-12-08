@@ -548,3 +548,56 @@ textarea:focus {
   padding: 16px 24px; background-color: var(--bg-app, #f8faf9); display: flex; justify-content: flex-end;
   border-top: 1px solid var(--border-light, #e2e8e4);
 }
+
+/* --- Phase 1: Global Accessibility & Responsive Polish --- */
+:focus-visible {
+  outline: 2px solid var(--border-focus, #0d9488);
+  outline-offset: 2px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .app-content-canvas {
+    padding: 16px 12px !important;
+  }
+
+  .card {
+    padding: 16px !important;
+  }
+
+  .modal-card {
+    max-height: calc(100vh - 24px);
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+/* --- CMO & Admin Visual Refinement --- */
+.header-actions {
+  flex-wrap: wrap;
+}
+
+.staff-table tbody tr,
+.assignments-table tbody tr {
+  transition: background-color var(--transition-fast, 0.15s ease);
+}
+
+.staff-table tbody tr:hover,
+.assignments-table tbody tr:hover {
+  background-color: var(--primary-50, #f0fdfa);
+}

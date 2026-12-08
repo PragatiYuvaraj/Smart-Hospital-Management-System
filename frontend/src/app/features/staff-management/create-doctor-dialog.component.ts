@@ -27,7 +27,6 @@ export class CreateDoctorDialogComponent {
     this.form = this.fb.group({
       name: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]],
       DUTY_DOCTOR: [false],
       VAULT_ACCESS: [false]
     });
@@ -45,7 +44,6 @@ export class CreateDoctorDialogComponent {
     const payload = {
       name: this.form.value.name.trim(),
       email: this.form.value.email.trim(),
-      password: this.form.value.password,
       role: 'DOCTOR' as const,
       permissions: this.permissionOptions.filter(p => this.form.value[p])
     };
@@ -53,8 +51,14 @@ export class CreateDoctorDialogComponent {
     this.userSrv.createUser(payload as any)
       .pipe(finalize(() => (this.isSaving = false)))
       .subscribe({
-        next: () => {
-          this.toast.show('Doctor account created.', 2000);
+        next: (res: any) => {
+          const emailSent = res?.data?.emailSent !== false;
+          this.toast.show(
+            emailSent
+              ? 'Invitation email sent to Doctor.'
+              : 'Doctor account created, but invitation email failed to send. Use Resend Invite.',
+            emailSent ? 2500 : 4500
+          );
           this.dialogRef.close(true);
         },
         error: err => {

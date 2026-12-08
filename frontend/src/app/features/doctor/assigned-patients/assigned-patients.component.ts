@@ -7,6 +7,7 @@ import { DoctorService } from '../../../core/services/doctor.service';
 import { MedicalRecordService } from '../../../core/services/medical-record.service';
 import { PharmacyService } from '../../../core/services/pharmacy.service';
 import { ReviewService } from '../../../core/services/review.service';
+import { IntakeService, PatientIntakeItem } from '../../../core/services/intake.service';
 import {
   AssignedPatientSummary,
   DoctorProfile,
@@ -125,13 +126,16 @@ export class AssignedPatientsComponent implements OnInit {
   private medicalRecordsRequestId = 0;
   private patientDetailRequestId = 0;
   private reviewsRequestId = 0;
+  selectedPatientIntake: PatientIntakeItem | null = null;
+  isLoadingIntake = false;
 
   constructor(
     public authService: AuthService,
     private doctorService: DoctorService,
     private medicalRecordService: MedicalRecordService,
     private pharmacyService: PharmacyService,
-    private reviewService: ReviewService
+    private reviewService: ReviewService,
+    private intakeService: IntakeService
   ) {}
 
   ngOnInit(): void {
@@ -139,6 +143,20 @@ export class AssignedPatientsComponent implements OnInit {
     this.isDutyDoctor = this.authService.hasPermission('DUTY_DOCTOR');
     if (this.isDoctor) this.loadHospitalTimezone();
     this.loadDoctorAndPatients();
+  }
+
+  loadPatientIntake(patientId: string): void {
+    this.selectedPatientIntake = null;
+    this.isLoadingIntake = true;
+    this.intakeService.getPatientIntakeForDoctor(patientId).subscribe({
+      next: (res) => {
+        this.isLoadingIntake = false;
+        this.selectedPatientIntake = res.data?.intake || null;
+      },
+      error: () => {
+        this.isLoadingIntake = false;
+      }
+    });
   }
 
   get isReviewActionBusy(): boolean {
@@ -267,6 +285,7 @@ export class AssignedPatientsComponent implements OnInit {
           this.medicalRecordsPage = 1;
           this.loadMedicalRecords();
           this.loadReviewSchedules();
+          this.loadPatientIntake(patientId);
         } else {
           this.detailErrorMessage = res.message || 'Could not retrieve patient profile.';
         }

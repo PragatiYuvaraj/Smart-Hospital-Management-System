@@ -11,22 +11,12 @@
 /* --- Header --- */
 .header-card {
   margin-bottom: 24px;
-  background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-light, #e2e8e4);
+  background: linear-gradient(135deg, #064e3b 0%, #046a53 60%, #0f766e 100%);
+  border: 1px solid #046a53;
   border-radius: var(--radius-lg, 12px);
-  box-shadow: var(--shadow-sm);
-  position: relative;
-  overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--primary-800, #064e3b), var(--teal-600, #0d9488));
-  }
+  box-shadow: 0 12px 24px -8px rgba(6, 78, 59, 0.28);
+  color: #ffffff;
+  padding: 26px 28px;
 }
 
 .dashboard-header {
@@ -37,17 +27,21 @@
   gap: 16px;
 
   h2 {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     font-weight: 700;
-    color: var(--text-primary, #15221e);
+    color: #ffffff;
     margin: 0;
     letter-spacing: -0.02em;
   }
 
   .subtitle {
-    font-size: 0.875rem;
-    color: var(--text-muted, #64756d);
-    margin-top: 4px;
+    font-size: 0.9rem;
+    color: #d1fae5;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 }
 
@@ -55,6 +49,27 @@
   display: flex;
   gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
+}
+
+.header-actions .btn-secondary {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.header-actions .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.header-actions .btn-primary {
+  background: #ffffff;
+  color: #064e3b;
+  border-color: #ffffff;
+}
+
+.header-actions .btn-primary:hover {
+  background: #ecfdf5;
 }
 
 /* --- Loading & Error --- */
@@ -198,9 +213,24 @@
 
 /* --- Navigation Grid --- */
 .nav-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.cmo-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background-color: #ecfdf5;
+  color: #064e3b;
+  border: 1px solid #a7f3d0;
 }
 
 .nav-tile {

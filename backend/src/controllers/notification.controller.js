@@ -31,7 +31,21 @@ const markAsRead = async (req, res, next) => {
   }
 };
 
+const markAllAsRead = async (req, res, next) => {
+  try {
+    const data = await notificationService.markAllAsRead(req.user);
+    res.status(200).json({
+      success: true,
+      message: 'All notifications marked as read.',
+      data
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getMine,
-  markAsRead
+  markAsRead,
+  markAllAsRead
 };

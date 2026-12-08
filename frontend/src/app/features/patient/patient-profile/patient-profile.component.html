@@ -25,6 +25,73 @@
     </div>
 
     <div *ngIf="!isLoading && patient" class="profile-content">
+      <!-- Patient Intake Form & Request Status -->
+      <section class="section" *ngIf="isPatient">
+        <h3 class="section-title">Hospital Visit Intake Form</h3>
+        <div *ngIf="intakeErrorMessage" class="alert alert-error" role="alert">{{ intakeErrorMessage }}</div>
+        <div *ngIf="intakeSuccessMessage" class="alert alert-success">✓ {{ intakeSuccessMessage }}</div>
+
+        <div *ngIf="!isLoadingIntakes && activeIntake as current" class="alert alert-info" style="background:#ecfdf5; border:1px solid #a7f3d0; color:#064e3b; padding:12px 14px; border-radius:8px; margin-bottom:14px;">
+          <ng-container *ngIf="current.status === 'PENDING'">
+            You have a <strong>PENDING</strong> intake request awaiting doctor assignment by the CMO.
+          </ng-container>
+          <ng-container *ngIf="current.status === 'ASSIGNED'">
+            Your intake request is <strong>ASSIGNED</strong>
+            <span *ngIf="current.assignedDoctorId"> to <strong>Dr. {{ current.assignedDoctorId.name }}</strong> ({{ current.assignedDoctorId.specialization }} — {{ current.assignedDoctorId.department }})</span>.
+          </ng-container>
+        </div>
+
+        <form *ngIf="!isLoadingIntakes && !hasActiveIntake" [formGroup]="intakeForm" (ngSubmit)="submitIntakeForm()" class="intake-form" style="display:grid; gap:12px; margin-bottom:18px;">
+          <div class="form-group">
+            <label for="reasonForVisit">Reason for Visit *</label>
+            <input id="reasonForVisit" type="text" formControlName="reasonForVisit" placeholder="e.g. Persistent fever and fatigue" />
+          </div>
+          <div class="form-group">
+            <label for="symptoms">Current Symptoms *</label>
+            <textarea id="symptoms" rows="2" formControlName="symptoms" placeholder="Describe your current symptoms"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="issueDescription">Detailed Issue Description</label>
+            <textarea id="issueDescription" rows="2" formControlName="issueDescription" placeholder="Duration, severity, or additional context"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="medicalHistory">Relevant Medical History</label>
+            <input id="medicalHistory" type="text" formControlName="medicalHistory" placeholder="e.g. Diabetes, Hypertension" />
+          </div>
+          <div class="form-group">
+            <label for="allergies">Existing Allergies</label>
+            <input id="allergies" type="text" formControlName="allergies" placeholder="e.g. Penicillin, Peanuts" />
+          </div>
+          <div class="form-group">
+            <label for="currentMedications">Current Medications</label>
+            <input id="currentMedications" type="text" formControlName="currentMedications" placeholder="e.g. Metformin 500mg" />
+          </div>
+          <div class="form-group">
+            <label for="preferredDepartment">Preferred Department / Specialization</label>
+            <input id="preferredDepartment" type="text" formControlName="preferredDepartment" placeholder="e.g. General Medicine, Cardiology" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" [disabled]="isSubmittingIntake || intakeForm.invalid">
+              {{ isSubmittingIntake ? 'Submitting Intake...' : 'Submit Intake Form' }}
+            </button>
+          </div>
+        </form>
+
+        <div *ngIf="myIntakes.length > 0" class="intake-history">
+          <h4 style="margin-bottom:8px; font-size:0.95rem;">Your Submitted Intake Requests</h4>
+          <div *ngFor="let item of myIntakes" style="padding:12px; border:1px solid #e2e8e4; border-radius:8px; margin-bottom:10px; background:#f8faf9;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>{{ item.reasonForVisit }}</strong>
+              <span class="badge" [ngClass]="item.status === 'ASSIGNED' ? 'badge-active' : 'badge-scheduled'">{{ item.status }}</span>
+            </div>
+            <p style="margin:6px 0 4px; font-size:0.86rem; color:#3d4f48;">Symptoms: {{ item.symptoms }}</p>
+            <p *ngIf="item.assignedDoctorId" style="margin:4px 0 0; font-size:0.86rem; color:#064e3b;">
+              <strong>Assigned Doctor:</strong> Dr. {{ item.assignedDoctorId.name }} ({{ item.assignedDoctorId.specialization }} — {{ item.assignedDoctorId.department }})
+            </p>
+          </div>
+        </div>
+      </section>
+
       <!-- Read-Only Profile Information -->
       <section class="section">
         <h3 class="section-title">Account & Clinical Identification</h3>
@@ -236,14 +303,24 @@
             <h3 id="notifications-title" class="section-title">Notifications</h3>
             <p class="records-intro">Your review reminders and notification status.</p>
           </div>
-          <button
-            type="button"
-            class="btn btn-secondary"
-            (click)="loadNotifications()"
-            [disabled]="isLoadingNotifications || isNotificationActionBusy"
-          >
-            {{ isLoadingNotifications ? 'Refreshing...' : 'Refresh' }}
-          </button>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="markAllNotificationsAsRead()"
+              [disabled]="isLoadingNotifications || isNotificationActionBusy || notifications.length === 0"
+            >
+              Mark All as Read
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="loadNotifications()"
+              [disabled]="isLoadingNotifications || isNotificationActionBusy"
+            >
+              {{ isLoadingNotifications ? 'Refreshing...' : 'Refresh' }}
+            </button>
+          </div>
         </div>
 
         <div *ngIf="notificationActionErrorMessage" class="alert alert-error" role="alert">
@@ -346,6 +423,7 @@
 
       <!-- Released Prescriptions Section -->
       <section
+        id="prescriptions"
         *ngIf="isPatient"
         class="section medical-records-section"
         aria-labelledby="prescriptions-title"

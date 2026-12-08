@@ -19,6 +19,7 @@ const router = express.Router();
 
 const { authenticate } = require('../middleware/auth.middleware');
 const { requirePermission } = require('../middleware/role.middleware');
+const { authRateLimiter } = require('../middleware/rate-limit.middleware');
 const userController = require('../controllers/user.controller');
 
 // ── Admin routes (MANAGE_USERS required) ───────────────────────────────────
@@ -69,6 +70,14 @@ router.patch(
   authenticate,
   requirePermission('MANAGE_USERS'),
   userController.updatePermissions
+);
+
+router.post(
+  '/:id/resend-invitation',
+  authenticate,
+  requirePermission('MANAGE_USERS'),
+  authRateLimiter,
+  userController.resendInvitation
 );
 
 // ── Self or admin route ────────────────────────────────────────────────────

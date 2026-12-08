@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 import { AssignmentService } from '../../core/services/assignment.service';
+import { IntakeService, PatientIntakeItem } from '../../core/services/intake.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
   DoctorAssignmentItem,
@@ -22,6 +23,10 @@ export class ManageAssignmentsComponent implements OnInit {
   filteredAssignments: DoctorAssignmentItem[] = [];
   doctors: AssignmentDoctorSummary[] = [];
   patients: PatientSummary[] = [];
+  pendingIntakes: PatientIntakeItem[] = [];
+  intakeDoctorSelections: Record<string, string> = {};
+  assigningIntakeId: string | null = null;
+  isLoadingIntakes = false;
 
   isLoading = false;
   isCreating = false;
@@ -46,6 +51,7 @@ export class ManageAssignmentsComponent implements OnInit {
 
   constructor(
     private assignmentService: AssignmentService,
+    private intakeService: IntakeService,
     private toast: ToastService
   ) {}
 
@@ -53,11 +59,46 @@ export class ManageAssignmentsComponent implements OnInit {
     this.loadAllData();
   }
 
+  loadPendingIntakes(): void {
+    this.isLoadingIntakes = true;
+    this.intakeService.listIntakes({ status: 'PENDING' }).subscribe({
+      next: (res) => {
+        this.isLoadingIntakes = false;
+        this.pendingIntakes = res.data?.intakes || [];
+      },
+      error: () => {
+        this.isLoadingIntakes = false;
+      }
+    });
+  }
+
+  assignDoctorToIntake(intake: PatientIntakeItem): void {
+    const doctorId = this.intakeDoctorSelections[intake._id];
+    if (!doctorId) {
+      this.toast.show('Please select an active doctor first.', 2500);
+      return;
+    }
+    this.assigningIntakeId = intake._id;
+    this.intakeService.assignDoctor(intake._id, doctorId)
+      .pipe(finalize(() => { this.assigningIntakeId = null; }))
+      .subscribe({
+        next: (res) => {
+          this.toast.show(res.message || 'Doctor assigned to intake request.', 2500);
+          this.loadPendingIntakes();
+          this.loadAssignmentsOnly();
+        },
+        error: (err) => {
+          this.toast.show(err?.error?.message || 'Failed to assign doctor.', 3500);
+        }
+      });
+  }
+
   loadAllData(): void {
     this.isLoading = true;
     this.errorMsg = '';
 
-    // Load assignments, doctors, and patients in parallel
+    // Load assignments, doctors, patients, and pending intakes in parallel
+    this.loadPendingIntakes();
     this.assignmentService.getAssignments()
       .pipe(finalize(() => { this.isLoading = false; }))
       .subscribe({

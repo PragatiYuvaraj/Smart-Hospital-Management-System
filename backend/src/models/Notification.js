@@ -17,7 +17,15 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['REVIEW_REMINDER'],
+      enum: [
+        'REVIEW_REMINDER',
+        'INTAKE_SUBMITTED',
+        'DOCTOR_ASSIGNED',
+        'PRESCRIPTION_ISSUED',
+        'MEDICATION_DISPENSED',
+        'RECORD_RELEASED',
+        'NEW_MESSAGE'
+      ],
       required: true
     },
     title: {

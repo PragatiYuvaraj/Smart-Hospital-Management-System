@@ -17,6 +17,7 @@ const reviewRoutes = require('./routes/review.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const conversationRoutes = require('./routes/conversation.routes');
 const vaultRoutes = require('./routes/vault.routes');
+const intakeRoutes = require('./routes/intake.routes');
 
 const app = express();
 
@@ -98,6 +99,9 @@ app.use('/api/conversations', conversationRoutes);
 
 // Private doctor-owned document storage.
 app.use('/api/vault', vaultRoutes);
+
+// Patient intake submissions and CMO triage assignment
+app.use('/api/intakes', intakeRoutes);
 
 // Root landing endpoint
 app.get('/', (req, res) => {

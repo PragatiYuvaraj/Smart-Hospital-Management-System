@@ -25,8 +25,7 @@ export class CreatePharmacyDialogComponent {
   ) {
     this.form = this.fb.group({
       name: ['', [Validators.required]],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]]
+      email: ['', [Validators.required, Validators.email]]
     });
   }
 
@@ -42,7 +41,6 @@ export class CreatePharmacyDialogComponent {
     const payload = {
       name: this.form.value.name.trim(),
       email: this.form.value.email.trim(),
-      password: this.form.value.password,
       role: 'PHARMACY' as const,
       permissions: []
     };
@@ -50,8 +48,14 @@ export class CreatePharmacyDialogComponent {
     this.userSrv.createUser(payload as any)
       .pipe(finalize(() => (this.isSaving = false)))
       .subscribe({
-        next: () => {
-          this.toast.show('Pharmacy account created.', 2000);
+        next: (res: any) => {
+          const emailSent = res?.data?.emailSent !== false;
+          this.toast.show(
+            emailSent
+              ? 'Invitation email sent to Pharmacy staff.'
+              : 'Pharmacy account created, but invitation email failed to send. Use Resend Invite.',
+            emailSent ? 2500 : 4500
+          );
           this.dialogRef.close(true);
         },
         error: err => {

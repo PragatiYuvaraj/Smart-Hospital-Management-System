@@ -32,10 +32,13 @@ async function createUser(req, res, next) {
       requestingUserId
     );
 
+    const emailSent = user.emailSent !== false;
     return res.status(201).json({
       success: true,
-      message: 'Staff account created successfully.',
-      data: { user }
+      message: emailSent
+        ? 'Staff account created and invitation email sent.'
+        : 'Staff account created, but the invitation email could not be sent. Use Resend Invite to try again.',
+      data: { user, emailSent }
     });
   } catch (err) {
     next(err);
@@ -141,10 +144,24 @@ async function updatePermissions(req, res, next) {
   }
 }
 
+async function resendInvitation(req, res, next) {
+  try {
+    const result = await userService.resendStaffInvitation(req.params.id, req.user.id);
+    return res.status(200).json({
+      success: true,
+      message: 'Activation email resent successfully.',
+      data: result
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   createUser,
   listUsers,
   getUserById,
   updateStatus,
-  updatePermissions
+  updatePermissions,
+  resendInvitation
 };

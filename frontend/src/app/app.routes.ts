@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './features/authentication/login/login.component';
 import { RegisterComponent } from './features/authentication/register/register.component';
+import { ActivateAccountComponent } from './features/authentication/activate-account/activate-account.component';
+import { ResetPasswordComponent } from './features/authentication/reset-password/reset-password.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { PatientProfileComponent } from './features/patient/patient-profile/patient-profile.component';
 import { DoctorProfileComponent } from './features/doctor/doctor-profile/doctor-profile.component';
@@ -21,6 +23,8 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
+  { path: 'activate-account', component: ActivateAccountComponent },
+  { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
   { path: 'patient-dashboard', component: DashboardComponent, canActivate: [authGuard, roleGuard], data: { roles: ['PATIENT'] } },
   { path: 'patient-profile', component: PatientProfileComponent, canActivate: [authGuard, roleGuard], data: { roles: ['PATIENT'] } },

@@ -61,6 +61,14 @@ const authenticate = async (req, res, next) => {
       });
     }
 
+    if ((decoded.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Session has been invalidated. Please log in again.',
+        errors: []
+      });
+    }
+
     req.user = user;
     next();
   } catch (error) {

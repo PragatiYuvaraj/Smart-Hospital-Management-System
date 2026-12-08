@@ -46,6 +46,10 @@ export class AppComponent implements OnInit {
     this.isMobileMenuOpen = false;
   }
 
+  isLoginRoute(): boolean {
+    return this.router.url.startsWith('/login');
+  }
+
   onLogout(): void {
     this.isMobileMenuOpen = false;
     this.authService.logout();

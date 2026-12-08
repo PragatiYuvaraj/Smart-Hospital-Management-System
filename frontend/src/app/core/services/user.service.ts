@@ -7,7 +7,7 @@ import { User, UserStatus, UserRole } from '../models/user.model';
 export interface CreateUserRequest {
   name: string;
   email: string;
-  password: string;
+  password?: string;
   role: UserRole;
   permissions?: string[];
 }
@@ -82,5 +82,13 @@ export class UserService {
   /** PATCH /api/users/:id/permissions – replace permissions array */
   updateUserPermissions(userId: string, payload: UpdateUserPermissionsRequest): Observable<UpdateUserResponse> {
     return this.http.patch<UpdateUserResponse>(`${this.apiUrl}/${encodeURIComponent(userId)}/permissions`, payload);
+  }
+
+  /** POST /api/users/:id/resend-invitation – resend activation email */
+  resendInvitation(userId: string): Observable<{ success: boolean; message: string }> {
+    return this.http.post<{ success: boolean; message: string }>(
+      `${this.apiUrl}/${encodeURIComponent(userId)}/resend-invitation`,
+      {}
+    );
   }
 }

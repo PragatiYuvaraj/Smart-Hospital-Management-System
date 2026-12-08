@@ -8,6 +8,9 @@ const Doctor = require('../models/Doctor');
 const Medicine = require('../models/Medicine');
 const DoctorAssignment = require('../models/DoctorAssignment');
 const { recordAudit } = require('./audit.service');
+const { createSafeNotification } = require('./notification.service');
+const User = require('../models/User');
+const Patient = require('../models/Patient');
 
 const TRANSACTION_TOPOLOGIES = new Set([
   'ReplicaSetWithPrimary',
@@ -245,6 +248,32 @@ const createPrescription = async (actorUser, payload) => {
       createdAt: prescription.createdAt
     };
   });
+
+  if (created && created._id) {
+    const [pat, pharmacyUsers] = await Promise.all([
+      Patient.findById(created.patientId).select('userId').lean(),
+      User.find({ role: 'PHARMACY', status: 'ACTIVE' }).select('_id').lean()
+    ]);
+    if (pat && pat.userId) {
+      await createSafeNotification({
+        recipientId: pat.userId,
+        type: 'PRESCRIPTION_ISSUED',
+        title: 'New Prescription Issued',
+        message: 'A new prescription has been issued for your consultation.',
+        deduplicationKey: `PRESCRIPTION_ISSUED:PAT:${created._id}:${pat.userId}`
+      });
+    }
+    for (const pharm of pharmacyUsers) {
+      await createSafeNotification({
+        recipientId: pharm._id,
+        type: 'PRESCRIPTION_ISSUED',
+        title: 'New Prescription in Queue',
+        message: 'A new prescription is ready for pharmacy review and dispensing.',
+        deduplicationKey: `PRESCRIPTION_ISSUED:PHARM:${created._id}:${pharm._id}`
+      });
+    }
+  }
+  return created;
 };
 
 /**

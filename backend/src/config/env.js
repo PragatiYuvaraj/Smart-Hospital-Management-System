@@ -28,6 +28,21 @@ const env = {
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',
   HOSPITAL_TIMEZONE: process.env.HOSPITAL_TIMEZONE || 'Asia/Kolkata',
   VAULT_STORAGE_PATH: process.env.VAULT_STORAGE_PATH || 'uploads/vault',
+  STORAGE_PROVIDER: process.env.STORAGE_PROVIDER || 'local',
+  STORAGE_BUCKET: process.env.STORAGE_BUCKET || '',
+  STORAGE_REGION: process.env.STORAGE_REGION || 'auto',
+  STORAGE_ENDPOINT: process.env.STORAGE_ENDPOINT || '',
+  STORAGE_ACCESS_KEY_ID: process.env.STORAGE_ACCESS_KEY_ID || '',
+  STORAGE_SECRET_ACCESS_KEY: process.env.STORAGE_SECRET_ACCESS_KEY || '',
+
+  // Email / Invitation config
+  SMTP_HOST: process.env.SMTP_HOST || '',
+  SMTP_PORT: process.env.SMTP_PORT || '587',
+  SMTP_USER: process.env.SMTP_USER || '',
+  SMTP_PASS: process.env.SMTP_PASS || '',
+  EMAIL_FROM: process.env.EMAIL_FROM || process.env.SMTP_USER || 'no-reply@smarthospital.local',
+  FRONTEND_URL: (process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:4200').replace(/\/+$/, ''),
+  INVITATION_EXPIRES_HOURS: Number(process.env.INVITATION_EXPIRES_HOURS) || 48,
 
   // Bootstrap config — optional, only used by src/scripts/bootstrap.js (not the HTTP server)
   BOOTSTRAP_CMO_EMAIL: process.env.BOOTSTRAP_CMO_EMAIL || null,

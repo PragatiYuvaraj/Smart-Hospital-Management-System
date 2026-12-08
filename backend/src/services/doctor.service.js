@@ -136,9 +136,20 @@ const createDoctorProfile = async (payload = {}, actorId) => {
 };
 
 const getOwnProfile = async (userId) => {
-  const doctor = await Doctor.findOne({ userId });
+  let doctor = await Doctor.findOne({ userId });
   if (!doctor) {
-    throw createError(404, 'Doctor profile not found.');
+    const user = await User.findById(userId);
+    if (!user || user.role !== 'DOCTOR') {
+      throw createError(404, 'Doctor profile not found.');
+    }
+    doctor = await Doctor.create({
+      userId: user._id,
+      name: user.name,
+      specialization: 'General Medicine',
+      registrationReference: `PENDING-${String(user._id).slice(-6).toUpperCase()}`,
+      department: 'General',
+      status: 'ACTIVE'
+    });
   }
   return toSafeDoctor(doctor);
 };

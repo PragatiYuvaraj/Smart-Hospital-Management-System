@@ -1,0 +1,81 @@
+<div class="activate-wrapper">
+  <div class="activate-card">
+    <div class="activate-header">
+      <div class="activate-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <h2>Activate Your Staff Account</h2>
+      <p>Set a secure password to complete your Smart Hospital onboarding.</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-banner" role="alert">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <div *ngIf="isActivated" class="success-panel">
+      <h3>Account Activated</h3>
+      <p>Your password has been set and your account is now active.</p>
+      <a routerLink="/login" class="btn btn-primary btn-full">Proceed to Sign In</a>
+    </div>
+
+    <form *ngIf="!isActivated && token" (ngSubmit)="onSubmit()" class="activate-form">
+      <div class="form-group">
+        <label for="newPassword">New Password</label>
+        <div class="input-wrap">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="newPassword"
+            name="newPassword"
+            [(ngModel)]="password"
+            placeholder="Minimum 8 characters"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-btn"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword"
+          >
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="input-wrap">
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-btn"
+            (click)="showConfirmPassword = !showConfirmPassword"
+            [attr.aria-label]="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'"
+            [attr.aria-pressed]="showConfirmPassword"
+          >
+            {{ showConfirmPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" [disabled]="isLoading">
+        {{ isLoading ? 'Activating Account...' : 'Activate Account' }}
+      </button>
+    </form>
+
+    <div *ngIf="!isActivated && !token" class="activate-footer">
+      <a routerLink="/login">Back to Sign In</a>
+    </div>
+  </div>
+</div>

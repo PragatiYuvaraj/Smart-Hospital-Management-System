@@ -62,7 +62,7 @@ export class StaffManagementComponent implements OnInit {
   loadStaff(): void {
     this.isLoading = true;
     this.errorMsg = '';
-    this.userSrv.listUsers()
+    this.userSrv.listUsers({ limit: 100 })
       .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: (res: ListUsersResponse) => {
@@ -116,6 +116,20 @@ export class StaffManagementComponent implements OnInit {
         },
         error: err => {
           this.toast.show(err?.error?.message ?? 'Failed to update status.', 3000);
+        }
+      });
+  }
+
+  resendInvitation(user: StaffUser): void {
+    user.updating = true;
+    this.userSrv.resendInvitation(user._id)
+      .pipe(finalize(() => (user.updating = false)))
+      .subscribe({
+        next: (res) => {
+          this.toast.show(res.message || 'Activation email resent.', 2500);
+        },
+        error: (err) => {
+          this.toast.show(err?.error?.message ?? 'Failed to resend activation email.', 3000);
         }
       });
   }

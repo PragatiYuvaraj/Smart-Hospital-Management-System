@@ -15,6 +15,12 @@ import { getAuthErrorMessage } from '../../../core/auth/auth-error.util';
 export class LoginComponent {
   email = '';
   password = '';
+  showPassword = false;
+  showForgotPasswordModal = false;
+  forgotEmail = '';
+  isSendingReset = false;
+  forgotError = '';
+  forgotSuccess = '';
   isLoading = false;
   errorMessage = '';
 
@@ -54,6 +60,43 @@ export class LoginComponent {
           error,
           'Login failed. Please check your credentials and try again.'
         );
+      }
+    });
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
+  openForgotPassword(): void {
+    this.forgotEmail = this.email || '';
+    this.forgotError = '';
+    this.forgotSuccess = '';
+    this.showForgotPasswordModal = true;
+  }
+
+  closeForgotPassword(): void {
+    this.showForgotPasswordModal = false;
+  }
+
+  submitForgotPassword(): void {
+    this.forgotError = '';
+    this.forgotSuccess = '';
+    const trimmed = this.forgotEmail.trim();
+    if (!trimmed) {
+      this.forgotError = 'Please enter your registered email address.';
+      return;
+    }
+
+    this.isSendingReset = true;
+    this.authService.forgotPassword(trimmed).subscribe({
+      next: (res) => {
+        this.isSendingReset = false;
+        this.forgotSuccess = res.message || 'If an account with that email exists, a password reset link has been sent.';
+      },
+      error: (err: unknown) => {
+        this.isSendingReset = false;
+        this.forgotError = getAuthErrorMessage(err, 'Unable to process request. Please try again.');
       }
     });
   }

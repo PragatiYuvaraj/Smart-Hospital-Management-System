@@ -13,20 +13,27 @@
 
 /* --- Header --- */
 .header-card {
-  position: relative;
-  overflow: hidden;
   padding: 24px 28px;
   margin-bottom: 0;
+  background: linear-gradient(135deg, #064e3b 0%, #046a53 60%, #0f766e 100%);
+  border: 1px solid #046a53;
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 12px 24px -8px rgba(6, 78, 59, 0.25);
+  color: #ffffff;
+}
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--primary-800, #064e3b), var(--teal-600, #0d9488));
-  }
+.header-card .header-title h2 {
+  color: #ffffff !important;
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.header-card .header-title .subtitle {
+  color: #d1fae5 !important;
+  font-size: 0.9rem;
+  margin: 4px 0 0;
 }
 
 .header-row {
@@ -46,8 +53,9 @@
 .header-icon {
   width: 48px;
   height: 48px;
-  background: #fefce8;
-  border: 1px solid #fef08a;
+  background: rgba(204, 251, 241, 0.16);
+  border: 1px solid rgba(167, 243, 208, 0.3);
+  color: #ccfbf1;
   border-radius: var(--radius-lg, 12px);
   display: flex;
   align-items: center;

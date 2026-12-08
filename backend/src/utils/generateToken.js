@@ -11,7 +11,8 @@ const generateToken = (user) => {
     id: user._id || user.id,
     email: user.email,
     role: user.role,
-    permissions: user.permissions || []
+    permissions: user.permissions || [],
+    tokenVersion: user.tokenVersion || 0
   };
 
   return jwt.sign(payload, env.JWT_SECRET, {

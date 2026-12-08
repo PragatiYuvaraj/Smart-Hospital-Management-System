@@ -194,6 +194,14 @@
       </div>
 
       <div *ngIf="selectedPatient" class="modal-body">
+        <div *ngIf="selectedPatientIntake" style="padding: 14px; border: 1px solid #a7f3d0; background: #ecfdf5; border-radius: 8px; margin-bottom: 16px;">
+          <h4 style="margin: 0 0 8px; color: #064e3b; font-size: 0.95rem;">Patient Intake Submission</h4>
+          <p style="margin: 4px 0; font-size: 0.86rem;"><strong>Reason for Visit:</strong> {{ selectedPatientIntake.reasonForVisit }}</p>
+          <p style="margin: 4px 0; font-size: 0.86rem;"><strong>Symptoms:</strong> {{ selectedPatientIntake.symptoms }}</p>
+          <p *ngIf="selectedPatientIntake.medicalHistory" style="margin: 4px 0; font-size: 0.84rem;"><strong>Medical History:</strong> {{ selectedPatientIntake.medicalHistory }}</p>
+          <p *ngIf="selectedPatientIntake.allergies" style="margin: 4px 0; font-size: 0.84rem;"><strong>Allergies:</strong> {{ selectedPatientIntake.allergies }}</p>
+          <p *ngIf="selectedPatientIntake.currentMedications" style="margin: 4px 0; font-size: 0.84rem;"><strong>Current Medications:</strong> {{ selectedPatientIntake.currentMedications }}</p>
+        </div>
         <table class="details-table">
           <tbody>
             <tr>

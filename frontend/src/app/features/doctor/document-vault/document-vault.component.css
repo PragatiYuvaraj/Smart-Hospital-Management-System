@@ -11,23 +11,26 @@
 .card-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--border-subtle, #edf2ee);
+  padding: 24px 26px;
+  border-radius: var(--radius-lg, 12px);
+  background: linear-gradient(135deg, #064e3b 0%, #046a53 60%, #0f766e 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 24px -8px rgba(6, 78, 59, 0.25);
   flex-wrap: wrap;
   gap: 16px;
 
   h2 {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--text-primary, #15221e);
+    color: #ffffff;
     margin: 0;
     letter-spacing: -0.02em;
   }
 
   .subtitle {
-    color: var(--text-muted, #64756d);
+    color: #d1fae5;
     font-size: 0.875rem;
     margin-top: 4px;
   }

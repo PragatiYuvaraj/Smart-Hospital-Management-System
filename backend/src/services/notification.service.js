@@ -159,7 +159,51 @@ const markAsRead = async (notificationId, requestingUser, now = new Date()) => {
   });
 };
 
+const markAllAsRead = async (requestingUser) => {
+  if (!requestingUser || !['PATIENT', 'DOCTOR', 'PHARMACY'].includes(requestingUser.role)) {
+    throw createError(403, 'You are not authorized to update notifications.');
+  }
+  const now = new Date();
+  const result = await Notification.updateMany(
+    { recipientId: requestingUser._id, status: 'SENT' },
+    { $set: { status: 'READ', readAt: now } }
+  );
+  return { modifiedCount: result.modifiedCount || 0 };
+};
+
+const createSafeNotification = async ({ recipientId, type, title, message, deduplicationKey }) => {
+  if (!recipientId || !type || !title || !message || !deduplicationKey) {
+    return null;
+  }
+  try {
+    const now = new Date();
+    const doc = await Notification.create({
+      recipientId,
+      type,
+      title: String(title).slice(0, 150),
+      message: String(message).slice(0, 1000),
+      scheduledAt: now,
+      sentAt: now,
+      status: 'SENT',
+      deduplicationKey
+    });
+    return notificationResponse(doc);
+  } catch (err) {
+    if (err && err.code === 11000) {
+      return null; // Idempotent duplicate key
+    }
+    console.error('[Notification] Failed to create notification:', {
+      type,
+      code: err && err.code,
+      name: err && err.name
+    });
+    return null;
+  }
+};
+
 module.exports = {
   getMyNotifications,
-  markAsRead
+  markAsRead,
+  markAllAsRead,
+  createSafeNotification
 };

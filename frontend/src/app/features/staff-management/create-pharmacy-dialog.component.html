@@ -21,10 +21,9 @@
     <input type="email" id="pharmEmail" formControlName="email" placeholder="e.g. pharmacy@smarthospital.local" />
   </div>
 
-  <div class="form-group">
-    <label for="pharmPassword">Temporary Password</label>
-    <input type="password" id="pharmPassword" formControlName="password" placeholder="Create secure initial password" />
-  </div>
+  <p class="invitation-note" style="font-size: 0.82rem; color: #046a53; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 12px; border-radius: 6px; margin-bottom: 14px;">
+    An invitation email with a secure, single-use activation link will be sent to this address so the pharmacy staff member can set their own password.
+  </p>
 
   <div class="modal-dialog-actions">
     <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="isSaving">Cancel</button>

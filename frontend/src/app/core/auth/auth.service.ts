@@ -80,6 +80,29 @@ export class AuthService {
   }
 
   /**
+   * Activates a staff account using a single-use invitation token
+   */
+  activateAccount(token: string, password: string): Observable<{ success: boolean; message: string }> {
+    return this.http.post<{ success: boolean; message: string }>(`${this.apiUrl}/activate`, {
+      token,
+      password
+    });
+  }
+
+  forgotPassword(email: string): Observable<{ success: boolean; message: string }> {
+    return this.http.post<{ success: boolean; message: string }>(`${this.apiUrl}/forgot-password`, {
+      email
+    });
+  }
+
+  resetPassword(token: string, password: string): Observable<{ success: boolean; message: string }> {
+    return this.http.post<{ success: boolean; message: string }>(`${this.apiUrl}/reset-password`, {
+      token,
+      password
+    });
+  }
+
+  /**
    * Fetches the current authenticated user's profile from the backend
    */
   fetchProfile(): Observable<User | null> {

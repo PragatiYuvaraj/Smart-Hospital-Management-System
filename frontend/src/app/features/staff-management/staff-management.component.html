@@ -23,9 +23,21 @@
     <p class="loading-text">Loading hospital staff records...</p>
   </div>
 
-  <div *ngIf="errorMsg" class="error-banner">
+  <div *ngIf="errorMsg" class="error-banner" role="alert">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
     {{ errorMsg }}
+  </div>
+
+  <!-- Compact Real-Data Staff Summary -->
+  <div *ngIf="!isLoading && staff.length > 0" class="staff-summary-strip">
+    <div class="staff-stat-card">
+      <span class="stat-label">Total Staff</span>
+      <strong class="stat-value">{{ staff.length }}</strong>
+    </div>
+    <div class="staff-stat-card">
+      <span class="stat-label">Filtered Results</span>
+      <strong class="stat-value">{{ filteredStaff.length }}</strong>
+    </div>
   </div>
 
   <div class="card table-card" *ngIf="!isLoading">
@@ -99,6 +111,14 @@
                 *ngIf="user.role === 'DOCTOR' && user._id !== currentUserId"
               >
                 Edit Privileges
+              </button>
+              <button
+                class="btn btn-xs btn-secondary"
+                (click)="resendInvitation(user)"
+                [disabled]="user.updating"
+                *ngIf="user.status === 'INACTIVE' && user._id !== currentUserId"
+              >
+                Resend Invite
               </button>
             </td>
           </tr>

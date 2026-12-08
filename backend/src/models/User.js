@@ -48,6 +48,36 @@ const userSchema = new mongoose.Schema(
     lastLoginAt: {
       type: Date,
       default: null
+    },
+    invitationTokenHash: {
+      type: String,
+      select: false,
+      default: null
+    },
+    invitationExpiresAt: {
+      type: Date,
+      default: null
+    },
+    invitationUsedAt: {
+      type: Date,
+      default: null
+    },
+    resetTokenHash: {
+      type: String,
+      select: false,
+      default: null
+    },
+    resetTokenExpiresAt: {
+      type: Date,
+      default: null
+    },
+    resetTokenUsedAt: {
+      type: Date,
+      default: null
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0
     }
   },
   {
@@ -75,6 +105,9 @@ userSchema.pre('save', async function (next) {
     return next();
   }
   try {
+    if (!this.isNew) {
+      this.tokenVersion = (this.tokenVersion || 0) + 1;
+    }
     const salt = await bcrypt.genSalt(10);
     this.passwordHash = await bcrypt.hash(this.passwordHash, salt);
     next();

@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PatientService } from '../../../core/services/patient.service';
+import { IntakeService, PatientIntakeItem } from '../../../core/services/intake.service';
 import { MedicalRecordService } from '../../../core/services/medical-record.service';
 import { ReviewService } from '../../../core/services/review.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -25,7 +26,7 @@ import { formatHospitalReviewDate } from '../../../core/utils/review-time.util';
 @Component({
   selector: 'app-patient-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MessagingPanelComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, MessagingPanelComponent],
   templateUrl: './patient-profile.component.html',
   styleUrls: ['./patient-profile.component.css']
 })
@@ -74,24 +75,89 @@ export class PatientProfileComponent implements OnInit {
   isLoadingPrescriptions = false;
   prescriptionsErrorMessage = '';
 
+  // Patient Intake Form state
+  intakeForm: FormGroup;
+  myIntakes: PatientIntakeItem[] = [];
+  isLoadingIntakes = false;
+  isSubmittingIntake = false;
+  intakeErrorMessage = '';
+  intakeSuccessMessage = '';
+
   private medicalRecordsRequestId = 0;
   private recordDetailRequestId = 0;
   private reviewsRequestId = 0;
   private notificationsRequestId = 0;
 
   constructor(
+    private fb: FormBuilder,
     private authService: AuthService,
     private patientService: PatientService,
+    private intakeService: IntakeService,
     private medicalRecordService: MedicalRecordService,
     private reviewService: ReviewService,
     private notificationService: NotificationService
-  ) {}
+  ) {
+    this.intakeForm = this.fb.group({
+      reasonForVisit: ['', [Validators.required, Validators.maxLength(300)]],
+      symptoms: ['', [Validators.required, Validators.maxLength(1000)]],
+      issueDescription: ['', [Validators.maxLength(2000)]],
+      medicalHistory: ['', [Validators.maxLength(2000)]],
+      allergies: ['', [Validators.maxLength(500)]],
+      currentMedications: ['', [Validators.maxLength(500)]],
+      preferredDepartment: ['', [Validators.maxLength(100)]]
+    });
+  }
+
+  get hasActiveIntake(): boolean {
+    return this.myIntakes.some((i) => i.status === 'PENDING' || i.status === 'ASSIGNED');
+  }
+
+  get activeIntake(): PatientIntakeItem | null {
+    return this.myIntakes.find((i) => i.status === 'PENDING' || i.status === 'ASSIGNED') || null;
+  }
+
+  loadMyIntakes(): void {
+    this.isLoadingIntakes = true;
+    this.intakeService.getMyIntakes().subscribe({
+      next: (res) => {
+        this.isLoadingIntakes = false;
+        this.myIntakes = res.data?.intakes || [];
+      },
+      error: (err) => {
+        this.isLoadingIntakes = false;
+        this.intakeErrorMessage = getAuthErrorMessage(err, 'Failed to load intake requests.');
+      }
+    });
+  }
+
+  submitIntakeForm(): void {
+    this.intakeErrorMessage = '';
+    this.intakeSuccessMessage = '';
+    if (this.intakeForm.invalid) {
+      this.intakeForm.markAllAsTouched();
+      return;
+    }
+    this.isSubmittingIntake = true;
+    this.intakeService.submitIntake(this.intakeForm.value).subscribe({
+      next: (res) => {
+        this.isSubmittingIntake = false;
+        this.intakeSuccessMessage = res.message || 'Intake form submitted. The CMO will assign a doctor shortly.';
+        this.intakeForm.reset();
+        this.loadMyIntakes();
+      },
+      error: (err) => {
+        this.isSubmittingIntake = false;
+        this.intakeErrorMessage = getAuthErrorMessage(err, 'Failed to submit intake form.');
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.user = this.authService.getCurrentUser();
     this.isPatient = this.user?.role === 'PATIENT';
     this.loadProfile();
     if (this.isPatient) {
+      this.loadMyIntakes();
       this.loadHospitalTimezone();
       this.loadNotifications();
       this.loadPrescriptions();
@@ -266,6 +332,23 @@ export class PatientProfileComponent implements OnInit {
     return this.hospitalTimezone
       ? formatHospitalReviewDate(value, this.hospitalTimezone)
       : value;
+  }
+
+  markAllNotificationsAsRead(): void {
+    this.notificationActionErrorMessage = '';
+    this.notificationActionSuccessMessage = '';
+    this.notificationActionBusyId = 'ALL';
+    this.notificationService.markAllAsRead().subscribe({
+      next: () => {
+        this.notificationActionBusyId = null;
+        this.notificationActionSuccessMessage = 'All notifications marked as read.';
+        this.loadNotifications();
+      },
+      error: (err) => {
+        this.notificationActionBusyId = null;
+        this.notificationActionErrorMessage = getAuthErrorMessage(err, 'Failed to mark all notifications as read.');
+      }
+    });
   }
 
   loadNotifications(page = this.notificationsPage): void {

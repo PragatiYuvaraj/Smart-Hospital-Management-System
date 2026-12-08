@@ -6,12 +6,17 @@
       <div>
         <h2>Welcome, {{ user?.name || 'User' }}</h2>
         <p class="subtitle" *ngIf="isPatient">Patient Dashboard</p>
-        <p class="subtitle" *ngIf="isDoctor">Doctor Dashboard</p>
+        <p class="subtitle" *ngIf="isDoctor && !authService.hasPermission('MANAGE_USERS')">Doctor Dashboard</p>
+        <p class="subtitle" *ngIf="isDoctor && authService.hasPermission('MANAGE_USERS')">
+          Chief Medical Officer (CMO) Dashboard
+          <span class="cmo-pill">CMO Governance</span>
+        </p>
       </div>
       <div class="header-actions">
+        <a *ngIf="isDoctor && authService.hasPermission('MANAGE_USERS')" routerLink="/staff-management" class="btn btn-secondary">Staff Management</a>
+        <a *ngIf="isDoctor && authService.hasPermission('MANAGE_USERS')" routerLink="/manage-assignments" class="btn btn-secondary">Manage Assignments</a>
         <a *ngIf="isPatient" routerLink="/patient-profile" class="btn btn-primary">My Profile</a>
         <a *ngIf="isDoctor" routerLink="/doctor-profile" class="btn btn-primary">My Profile</a>
-        <button class="btn btn-secondary" (click)="onLogout()">Sign Out</button>
       </div>
     </div>
   </div>

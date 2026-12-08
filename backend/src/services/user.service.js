@@ -16,8 +16,16 @@
 
 'use strict';
 
+const crypto = require('crypto');
 const User = require('../models/User');
+const Doctor = require('../models/Doctor');
+const env = require('../config/env');
 const { recordAudit } = require('./audit.service');
+const { sendStaffInvitationEmail } = require('./email.service');
+
+function hashInvitationToken(rawToken) {
+  return crypto.createHash('sha256').update(String(rawToken)).digest('hex');
+}
 
 // ── Permission constants ────────────────────────────────────────────────────
 
@@ -134,17 +142,66 @@ async function createStaffAccount(payload, requestingUserId) {
     throw createError(409, `Email '${emailLower}' is already registered.`);
   }
 
-  // 7. Create the account
+  // 7. Create the account (invitation flow when password is not provided)
+  const isInvitationFlow = !password || (typeof password === 'string' && !password.trim());
+  let rawToken = null;
+  let invitationTokenHash = null;
+  let invitationExpiresAt = null;
+
+  if (isInvitationFlow) {
+    rawToken = crypto.randomBytes(32).toString('hex');
+    invitationTokenHash = hashInvitationToken(rawToken);
+    const expiresHours = Number(env.INVITATION_EXPIRES_HOURS) || 48;
+    invitationExpiresAt = new Date(Date.now() + expiresHours * 60 * 60 * 1000);
+  }
+
   const user = new User({
     name: typeof name === 'string' ? name.trim() : name,
     email: emailLower,
-    passwordHash: password, // pre-save bcrypt hook hashes this
+    passwordHash: isInvitationFlow ? crypto.randomBytes(32).toString('hex') : password,
     role,
     permissions: resolvedPermissions,
-    status: 'ACTIVE'
+    status: isInvitationFlow ? 'INACTIVE' : 'ACTIVE',
+    invitationTokenHash,
+    invitationExpiresAt,
+    invitationUsedAt: null
   });
 
   await user.save();
+
+  if (user.role === 'DOCTOR') {
+    const existingDoctor = await Doctor.findOne({ userId: user._id });
+    if (!existingDoctor) {
+      await Doctor.create({
+        userId: user._id,
+        name: user.name,
+        specialization: 'General Medicine',
+        registrationReference: `PENDING-${String(user._id).slice(-6).toUpperCase()}`,
+        department: 'General',
+        status: 'ACTIVE'
+      });
+    }
+  }
+
+  let emailSent = true;
+  if (isInvitationFlow) {
+    const activationUrl = `${env.FRONTEND_URL}/activate-account?token=${rawToken}`;
+    try {
+      await sendStaffInvitationEmail({
+        to: user.email,
+        name: user.name,
+        role: user.role,
+        activationUrl,
+        expiresHours: Number(env.INVITATION_EXPIRES_HOURS) || 48
+      });
+    } catch (emailErr) {
+      emailSent = false;
+      console.error('[User] Invitation email delivery failed:', {
+        code: emailErr && emailErr.code,
+        responseCode: emailErr && emailErr.responseCode
+      });
+    }
+  }
 
   await recordAudit({
     actorId: requestingUserId,
@@ -188,7 +245,7 @@ async function listUsers({ role, status, search, page = 1, limit = 20 } = {}) {
   const skip = (pageNum - 1) * limitNum;
 
   const [users, total] = await Promise.all([
-    User.find(filter).select('-passwordHash -__v').skip(skip).limit(limitNum).lean(),
+    User.find(filter).select('-passwordHash -__v').sort({ createdAt: -1 }).skip(skip).limit(limitNum).lean(),
     User.countDocuments(filter)
   ]);
 
@@ -261,6 +318,20 @@ async function updateUserStatus(targetId, newStatus, requestingUserId) {
   user.status = newStatus;
   await user.save();
 
+  if (user.role === 'DOCTOR') {
+    const existingDoctor = await Doctor.findOne({ userId: user._id });
+    if (!existingDoctor) {
+      await Doctor.create({
+        userId: user._id,
+        name: user.name,
+        specialization: 'General Medicine',
+        registrationReference: `PENDING-${String(user._id).slice(-6).toUpperCase()}`,
+        department: 'General',
+        status: 'ACTIVE'
+      });
+    }
+  }
+
   await recordAudit({
     actorId: requestingUserId,
     action: 'USER_STATUS_UPDATED',
@@ -269,7 +340,9 @@ async function updateUserStatus(targetId, newStatus, requestingUserId) {
     accessType: 'MANAGEMENT'
   });
 
-  return user.toJSON();
+  const safeUser = user.toJSON();
+  safeUser.emailSent = emailSent;
+  return safeUser;
 }
 
 /**
@@ -340,6 +413,20 @@ async function updateUserPermissions(targetId, newPermissions, requestingUserId)
   user.permissions = [...preservedManageUsers, ...perms];
   await user.save();
 
+  if (user.role === 'DOCTOR') {
+    const existingDoctor = await Doctor.findOne({ userId: user._id });
+    if (!existingDoctor) {
+      await Doctor.create({
+        userId: user._id,
+        name: user.name,
+        specialization: 'General Medicine',
+        registrationReference: `PENDING-${String(user._id).slice(-6).toUpperCase()}`,
+        department: 'General',
+        status: 'ACTIVE'
+      });
+    }
+  }
+
   await recordAudit({
     actorId: requestingUserId,
     action: 'USER_PERMISSIONS_UPDATED',
@@ -348,12 +435,68 @@ async function updateUserPermissions(targetId, newPermissions, requestingUserId)
     accessType: 'MANAGEMENT'
   });
 
-  return user.toJSON();
+  const safeUser = user.toJSON();
+  safeUser.emailSent = emailSent;
+  return safeUser;
+}
+
+async function resendStaffInvitation(userId, requestingUserId) {
+  const user = await User.findById(userId);
+  if (!user) {
+    throw createError(404, 'Staff user not found.');
+  }
+  if (!['DOCTOR', 'PHARMACY'].includes(user.role)) {
+    throw createError(400, 'Invitations are only supported for DOCTOR and PHARMACY accounts.');
+  }
+  if (user.status === 'ACTIVE' && user.invitationUsedAt) {
+    throw createError(400, 'This account is already active.');
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  user.invitationTokenHash = hashInvitationToken(rawToken);
+  const expiresHours = Number(env.INVITATION_EXPIRES_HOURS) || 48;
+  user.invitationExpiresAt = new Date(Date.now() + expiresHours * 60 * 60 * 1000);
+  user.invitationUsedAt = null;
+  await user.save();
+
+  if (user.role === 'DOCTOR') {
+    const existingDoctor = await Doctor.findOne({ userId: user._id });
+    if (!existingDoctor) {
+      await Doctor.create({
+        userId: user._id,
+        name: user.name,
+        specialization: 'General Medicine',
+        registrationReference: `PENDING-${String(user._id).slice(-6).toUpperCase()}`,
+        department: 'General',
+        status: 'ACTIVE'
+      });
+    }
+  }
+
+  const activationUrl = `${env.FRONTEND_URL}/activate-account?token=${rawToken}`;
+  await sendStaffInvitationEmail({
+    to: user.email,
+    name: user.name,
+    role: user.role,
+    activationUrl,
+    expiresHours
+  });
+
+  await recordAudit({
+    actorId: requestingUserId,
+    action: 'STAFF_INVITATION_RESENT',
+    resourceType: 'User',
+    resourceId: user._id,
+    accessType: 'MANAGEMENT'
+  });
+
+  return { emailSent: true };
 }
 
 // ── Exports ────────────────────────────────────────────────────────────────
 module.exports = {
   createStaffAccount,
+  resendStaffInvitation,
   listUsers,
   getUserById,
   updateUserStatus,

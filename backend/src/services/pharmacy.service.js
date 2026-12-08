@@ -8,6 +8,8 @@ const Medicine = require('../models/Medicine');
 const MedicineBatch = require('../models/MedicineBatch');
 const StockTransaction = require('../models/StockTransaction');
 const { recordAudit } = require('./audit.service');
+const { createSafeNotification } = require('./notification.service');
+const Patient = require('../models/Patient');
 
 const TRANSACTION_TOPOLOGIES = new Set([
   'ReplicaSetWithPrimary',
@@ -540,6 +542,18 @@ const recordStockReceipt = async (payload, actor) => {
         }
       };
     });
+
+    const pat = await Patient.findById(prescription.patientId).select('userId').lean();
+    if (pat && pat.userId) {
+      await createSafeNotification({
+        recipientId: pat.userId,
+        type: 'MEDICATION_DISPENSED',
+        title: 'Medication Dispensed',
+        message: 'Your prescribed medication has been dispensed by the pharmacy.',
+        deduplicationKey: `MEDICATION_DISPENSED:${result.prescription._id}:${result.transactions.length}:${pat.userId}`
+      });
+    }
+    return result;
   } catch (error) {
     normalizeAndThrow(error, 'A batch with this medicine and batch number already exists.');
   }
@@ -745,6 +759,18 @@ const recordDispensing = async (payload, actor) => {
         }))
       };
     });
+
+    const pat = await Patient.findById(prescription.patientId).select('userId').lean();
+    if (pat && pat.userId) {
+      await createSafeNotification({
+        recipientId: pat.userId,
+        type: 'MEDICATION_DISPENSED',
+        title: 'Medication Dispensed',
+        message: 'Your prescribed medication has been dispensed by the pharmacy.',
+        deduplicationKey: `MEDICATION_DISPENSED:${result.prescription._id}:${result.transactions.length}:${pat.userId}`
+      });
+    }
+    return result;
   } catch (error) {
     normalizeAndThrow(error, 'Dispensing operation conflicts with existing data.');
   }

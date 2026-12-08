@@ -15,6 +15,13 @@ router.get(
 );
 
 router.patch(
+  '/read-all',
+  authenticate,
+  authorizeRole('PATIENT', 'DOCTOR', 'PHARMACY'),
+  notificationController.markAllAsRead
+);
+
+router.patch(
   '/:id/read',
   authenticate,
   authorizeRole('PATIENT', 'DOCTOR', 'PHARMACY'),
